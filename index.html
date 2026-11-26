@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Records</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1c2220;--mu:#65706a;--ac:#0f6b4f;--on:#fff;--ac2:#e2f0ea;--bd:#dad8cf;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131715;--card:#1d2321;--tx:#ecefed;--mu:#9aa59f;--ac:#4cc9a0;--on:#06241a;--ac2:#1f3a31;--bd:#34403a;--bad:#f2b8b5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131715;--card:#1d2321;--tx:#ecefed;--mu:#9aa59f;--ac:#4cc9a0;--on:#06241a;--ac2:#1f3a31;--bd:#34403a;--bad:#f2b8b5;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:18px 0 8px}
+.mu{color:var(--mu);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 11px}
+input,select,textarea{min-width:0}
+textarea{width:100%;min-height:90px}
+button{cursor:pointer}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+button.g{border:none;background:none;color:var(--mu);padding:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cls{text-align:left;padding:14px;border-radius:12px;width:100%}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1}.tabs button.on{background:var(--ac2);border-color:var(--ac);font-weight:600}
+.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{font-size:.8rem;color:var(--mu);font-weight:600}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card)}
+.sc{width:68px;text-align:center;padding:6px}
+.sc.bad{border-color:var(--bad)}
+.gr{font-weight:700;color:var(--ac)}
+.f9{color:var(--bad)}
+#st{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:4px 12px;font-size:.85rem;z-index:5}#st:empty{display:none}#st.bad{color:var(--bad);border-color:var(--bad)}
+.note{padding:20px;text-align:center;color:var(--mu)}
+</style></head><body><div id="st"></div><main id="app"><p class="note">Loading…</p></main>
+<script type="module">
+import {applyOp,sanitizeClass,TYPES,DEFW} from "/ops.js";
+const SCALE=[[80,"A1","Excellent"],[70,"B2","Very Good"],[65,"B3","Good"],[60,"C4","Credit"],[55,"C5","Credit"],[50,"C6","Credit"],[45,"D7","Pass"],[40,"E8","Pass"],[0,"F9","Fail"]];
+let col,classes={},cur=null,tab="students",ready=false,pending=false;
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const grade=t=>t==null?["–",""]:(SCALE.find(g=>Math.round(t)>=g[0])||SCALE[8]).slice(1);
+const C=()=>classes[cur];
+
+const KEY="tk",QK="q";
+let token=localStorage.getItem(KEY)||"",queue=[],sending=false;
+try{queue=JSON.parse(localStorage.getItem(QK)||"[]")}catch(e){}
+const persist=()=>localStorage.setItem(QK,JSON.stringify(queue));
+function status(t,bad){const e=document.getElementById("st");e.textContent=t;e.className=bad?"bad":"";if(t==="Saved ✓")setTimeout(()=>{if(e.textContent==="Saved ✓")e.textContent=""},2500)}
+async function api(path,method,body){
+  let r;try{r=await fetch(path,{method,headers:{"content-type":"application/json",authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined})}catch(e){throw{retry:true,message:"No internet connection"}}
+  if(r.status===401&&path!=="/api/login"){token="";localStorage.removeItem(KEY);loginScreen("Please sign in again.");throw{auth:true,message:"Please sign in"}}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw{retry:r.status>=500||r.status===429,message:j.error||"Error "+r.status};
+  return j}
+async function pump(){
+  if(sending||!token)return;sending=true;
+  while(queue.length){
+    try{status("Saving…");await api("/api/op","POST",queue[0]);queue.shift();persist()}
+    catch(e){if(e.auth){sending=false;return}
+      if(e.retry){status("Not saved yet – will keep trying ("+queue.length+" waiting)",1);sending=false;setTimeout(pump,5000);return}
+      queue.shift();persist();status("A change was rejected: "+e.message,1);setTimeout(()=>refresh(true),500)}}
+  sending=false;status("Saved ✓")}
+function send(cid,op){queue.push({cid,op});persist();pump()}
+function change(cid,op){const c=classes[cid];if(!c||!applyOp(c,op))return false;send(cid,op);return true}
+async function refresh(force){
+  if(!token||(!force&&(queue.length||sending)))return;
+  try{const j=await api("/api/state","GET");if(ready&&JSON.stringify(j.classes)===JSON.stringify(classes))return;
+    classes=j.classes;ready=true;const a=document.activeElement;
+    if(!force&&a&&a.matches&&a.matches("input,textarea")){pending=true;return}render()}
+  catch(e){if(!ready&&!e.auth){app.innerHTML='<p class="note">Could not load ('+esc(e.message)+')<br><br><button class="p" id="retry">Try again</button></p>';document.getElementById("retry").onclick=()=>refresh(true)}}}
+function loginScreen(msg){ready=false;app.innerHTML=`<div class="card" style="max-width:360px;margin:60px auto"><h1>Student Records</h1><p class="mu">Enter your password to continue.</p><input id="pw" type="password" style="width:100%" autocomplete="current-password"><p id="le" class="mu" style="color:var(--bad)">${esc(msg||"")}</p><button class="p" id="go" style="width:100%">Sign in</button></div>`;
+  const go=async()=>{try{const j=await api("/api/login","POST",{password:document.getElementById("pw").value});token=j.token;localStorage.setItem(KEY,token);app.innerHTML='<p class="note">Loading…</p>';await refresh(true);pump()}catch(e){document.getElementById("le").textContent=e.message}};
+  document.getElementById("go").onclick=go;document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")go()}}
+function logout(){if(queue.length&&!confirm("Some changes are not saved yet. Sign out anyway?"))return;token="";localStorage.removeItem(KEY);loginScreen()}
+function dl(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
+if(token){app.innerHTML='<p class="note">Loading…</p>';refresh(true).then(pump)}else loginScreen();
+setInterval(()=>{if(!document.hidden)refresh()},8000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();pump()}});
+window.addEventListener("online",()=>{pump();refresh()});
+function settle(){const a=document.activeElement;if(a&&a.matches&&a.matches("input,textarea"))setTimeout(settle,300);else{pending=false;render()}}
+document.addEventListener("focusout",()=>{if(pending)setTimeout(settle,80)});
+function render(){
+  if(!ready)return;
+  if(cur&&!classes[cur])cur=null;
+  app.innerHTML=cur?classView():home();
+  bind();
+}
+function home(){
+  const ids=Object.keys(classes).sort((a,b)=>classes[a].name.localeCompare(classes[b].name));
+  return `<div class="row" style="justify-content:space-between"><h1>My Classes</h1><span><button class="g" id="bk">Download backup</button><button class="g" id="rs">Restore backup</button><input type="file" id="rf" accept=".json,application/json" hidden><button class="g" id="out">Sign out</button></span></div><p class="mu">Students, test scores, quizzes, exams and project work in one place.</p>
+  <div class="grid">${ids.map(i=>`<button class="cls" data-open="${i}"><b>${esc(classes[i].name)}</b><br><span class="mu">${esc(classes[i].subject)} · ${classes[i].students.length} students</span></button>`).join("")||'<p class="mu">No classes yet. Add your first one below.</p>'}</div>
+  <div class="card"><h2 style="margin-top:0">Add a class</h2><div class="row"><input id="cn" placeholder="Class (e.g. 1SC 2B)"><input id="cs" placeholder="Subject (e.g. Computing)"><button class="p" id="addc">Add class</button></div></div>`;
+}
+function classView(){
+  const c=C();
+  return `<button class="g" id="back">← All classes</button><h1>${esc(c.name)}</h1><p class="mu">${esc(c.subject)} · ${c.students.length} students · <button class="g" id="renc">Rename</button><button class="g" id="delc">Delete class</button></p>
+  <div class="tabs">${[["students","Students"],["scores","Scores"],["summary","Summary"]].map(t=>`<button data-tab="${t[0]}" class="${tab==t[0]?"on":""}">${t[1]}</button>`).join("")}</div>
+  ${tab=="students"?studentsTab(c):tab=="scores"?scoresTab(c):summaryTab(c)}`;
+}
+function studentsTab(c){
+  return `<div class="card"><div class="row"><input id="sn" placeholder="Student name"><button class="p" id="adds">Add</button></div>
+  <h2>Add many at once</h2><textarea id="many" placeholder="Paste names here, one per line"></textarea><button class="p" id="addm" style="margin-top:8px">Add all</button></div>
+  <div class="wrap"><table><tr><th>#</th><th>Name</th><th></th></tr>${c.students.map((s,i)=>`<tr><td>${i+1}</td><td style="white-space:normal">${esc(s.name)}</td><td><button class="g" data-ren="${s.id}">Edit</button><button class="g" data-del="${s.id}">Remove</button></td></tr>`).join("")||'<tr><td colspan="3" class="mu">No students yet.</td></tr>'}</table></div>`;
+}
+function scoresTab(c){
+  return `<div class="card"><div class="row"><select id="at">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select><input id="ati" placeholder="Title (e.g. Quiz 1)"><input id="am" type="number" min="1" placeholder="Max score" style="max-width:110px"><button class="p" id="adda">Add</button></div></div>
+  ${c.assess.length?`<p class="mu">Type each score and move on. Leave a box empty for an absent student.</p><div class="wrap"><table><tr><th>Student</th>${c.assess.map(a=>`<th>${esc(a.title)}<br><span style="font-weight:400">${esc(a.type)} /${a.max} <button class="g" data-dela="${a.id}" title="Delete">✕</button></span></th>`).join("")}</tr>
+  ${c.students.map(s=>`<tr><td>${esc(s.name)}</td>${c.assess.map(a=>`<td><input class="sc" type="number" inputmode="decimal" step="any" data-a="${a.id}" data-s="${s.id}" value="${a.sc&&a.sc[s.id]!=null?a.sc[s.id]:""}"></td>`).join("")}</tr>`).join("")}</table></div>`:'<p class="mu">Add an assessment above to start recording scores.</p>'}`;
+}
+function calc(c){
+  const rows=c.students.map(s=>{let tot=0,ws=0;const parts={};
+    for(const t of TYPES){const w=+c.weights[t]||0;
+      const v=c.assess.filter(a=>a.type===t&&a.sc&&a.sc[s.id]!=null).map(a=>a.sc[s.id]/a.max*100);
+      if(v.length){const avg=v.reduce((x,y)=>x+y,0)/v.length;parts[t]=avg;if(w){tot+=avg*w;ws+=w}}}
+    return {s,parts,total:ws?tot/ws:null}});
+  const sorted=rows.map(r=>r.total).filter(x=>x!=null).sort((a,b)=>b-a);
+  rows.forEach(r=>r.pos=r.total==null?"–":sorted.indexOf(r.total)+1);
+  return rows;
+}
+function summaryTab(c){
+  const rows=calc(c),tots=rows.map(r=>r.total).filter(x=>x!=null);
+  const avg=tots.length?(tots.reduce((a,b)=>a+b,0)/tots.length).toFixed(1):"–";
+  return `<div class="card"><b>Weights (%)</b> <span class="mu">total ${TYPES.reduce((a,t)=>a+(+c.weights[t]||0),0)}</span> <span class="mu">– how much each type counts towards the total</span><div class="row" style="margin-top:8px">${TYPES.map(t=>`<label class="mu">${t}<br><input class="w" data-t="${t}" type="number" min="0" style="width:90px" value="${+c.weights[t]||0}"></label>`).join("")}</div></div>
+  <p class="mu">Class average: <b>${avg}</b> · Grades follow the A1–F9 (WASSCE) scale.</p>
+  <div class="wrap"><table><tr><th>Student</th><th>Pos</th>${TYPES.map(t=>`<th>${t} %</th>`).join("")}<th>Total</th><th>Grade</th></tr>
+  ${[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)).map(r=>{const g=grade(r.total);return `<tr><td>${esc(r.s.name)}</td><td>${r.pos}</td>${TYPES.map(t=>`<td>${r.parts[t]!=null?r.parts[t].toFixed(1):"–"}</td>`).join("")}<td><b>${r.total!=null?r.total.toFixed(1):"–"}</b></td><td class="gr ${g[0]=="F9"?"f9":""}">${g[0]} <span class="mu" style="font-weight:400">${g[1]}</span></td></tr>`}).join("")}</table></div>
+  <button class="p" id="csv" style="margin-top:12px">Download as CSV (opens in Excel)</button>`;
+}
+async function exportCsv(){
+  const c=C(),rows=calc(c),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const head=["Position","Name",...c.assess.map(a=>a.title+" ("+a.type+" /"+a.max+")"),...TYPES.map(t=>t+" %"),"Total","Grade"];
+  const lines=[head.map(q).join(",")];
+  rows.forEach(r=>lines.push([r.pos,r.s.name,...c.assess.map(a=>a.sc&&a.sc[r.s.id]!=null?a.sc[r.s.id]:""),...TYPES.map(t=>r.parts[t]!=null?r.parts[t].toFixed(1):""),r.total!=null?r.total.toFixed(1):"",grade(r.total)[0]].map(q).join(",")));
+  const b=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=c.name.replace(/\s+/g,"-")+"-"+c.subject.replace(/\s+/g,"-")+"-scores.csv";a.click();
+}
+function bind(){
+  const on=(q,f)=>document.querySelectorAll(q).forEach(f),id=x=>document.getElementById(x);
+  const arm=(b,txt,fn)=>{if(b.dataset.armed)fn();else{b.dataset.armed=1;b.textContent=txt;b.style.color="var(--bad)"}};
+  on("[data-open]",b=>b.onclick=()=>{cur=b.dataset.open;tab="students";render()});
+  on("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+  if(id("back"))id("back").onclick=()=>{cur=null;render()};
+  if(id("out"))id("out").onclick=logout;
+  if(id("rs"))id("rs").onclick=()=>id("rf").click();
+  if(id("rf"))id("rf").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const d=JSON.parse(await f.text()),list=(Array.isArray(d)?d:Object.values(d)).map(sanitizeClass).filter(Boolean);if(!list.length)throw 0;
+      if(!confirm("Restore "+list.length+" class(es) from this backup?\n\nThey are added as new copies. Nothing that exists now is changed or deleted."))return;
+      list.forEach(c=>{const k=uid();classes[k]=c;send(k,{type:"restoreClass",data:c})});render()}
+    catch(x){alert("That file is not a valid backup.")}};
+  if(id("bk"))id("bk").onclick=()=>dl("student-records-backup.json",JSON.stringify(classes,null,1),"application/json");
+  if(id("addc"))id("addc").onclick=()=>{const n=id("cn").value.trim();if(!n)return;const k=uid(),sub=id("cs").value.trim();
+    classes[k]={name:n,subject:sub||"General",weights:{...DEFW},students:[],assess:[]};send(k,{type:"addClass",name:n,subject:sub});cur=k;render()};
+  if(id("delc"))id("delc").onclick=()=>arm(id("delc"),"Tap again to delete this class and ALL its scores",()=>{const k=cur;delete classes[k];cur=null;send(k,{type:"delClass"});render()});
+  if(id("renc"))id("renc").onclick=()=>{const c=C(),n=prompt("Class name",c.name);if(n===null)return;const s=prompt("Subject",c.subject);if(s===null)return;if(n.trim()){change(cur,{type:"renameClass",name:n,subject:s});render()}};
+  const add=names=>{const seen=new Set(C().students.map(s=>s.name.toLowerCase())),list=[],dups=[];
+    for(const x of names){const n=x.trim();if(!n)continue;if(seen.has(n.toLowerCase()))dups.push(n);else list.push({id:uid(),name:n});seen.add(n.toLowerCase())}
+    if(dups.length&&confirm("Already in this class: "+dups.slice(0,5).join(", ")+(dups.length>5?" …":"")+"\n\nPress OK to add them anyway as separate students (for example two students with the same name), or Cancel to skip them."))dups.forEach(n=>list.push({id:uid(),name:n}));
+    if(list.length)change(cur,{type:"addStudents",list});render()};
+  if(id("adds"))id("adds").onclick=()=>add([id("sn").value]);
+  if(id("sn"))id("sn").onkeydown=e=>{if(e.key==="Enter")add([e.target.value])};
+  if(id("addm"))id("addm").onclick=()=>add(id("many").value.split("\n"));
+  on("[data-ren]",b=>b.onclick=()=>{const s=C().students.find(x=>x.id===b.dataset.ren),n=prompt("Student name",s.name);if(n&&n.trim()){change(cur,{type:"renameStudent",id:s.id,name:n});render()}});
+  on("[data-del]",b=>b.onclick=()=>arm(b,"Sure? Tap again",()=>{change(cur,{type:"removeStudent",id:b.dataset.del});render()}));
+  if(id("adda"))id("adda").onclick=()=>{const t=id("at").value,m=+id("am").value;if(!(m>0)){id("am").focus();return}
+    change(cur,{type:"addAssess",a:{id:uid(),type:t,title:id("ati").value.trim()||t,max:m}});render()};
+  on("[data-dela]",b=>b.onclick=()=>arm(b,"Sure?",()=>{change(cur,{type:"delAssess",id:b.dataset.dela});render()}));
+  on(".sc",i=>i.onchange=()=>{const v=i.value.trim();i.classList.toggle("bad",!change(cur,{type:"setScore",aid:i.dataset.a,sid:i.dataset.s,v:v===""?null:+v}))});
+  on(".w",i=>i.onchange=()=>{change(cur,{type:"setWeight",t:i.dataset.t,w:+i.value||0});render()});
+  if(id("csv"))id("csv").onclick=exportCsv;
+}
+</script></body></html>
