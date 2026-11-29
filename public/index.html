@@ -1,46 +1,50 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Student Records</title>
+<title>Student Records</title><meta name="theme-color" content="#0b6b4f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--tx:#1c2220;--mu:#65706a;--ac:#0f6b4f;--on:#fff;--ac2:#e2f0ea;--bd:#dad8cf;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131715;--card:#1d2321;--tx:#ecefed;--mu:#9aa59f;--ac:#4cc9a0;--on:#06241a;--ac2:#1f3a31;--bd:#34403a;--bad:#f2b8b5;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#131715;--card:#1d2321;--tx:#ecefed;--mu:#9aa59f;--ac:#4cc9a0;--on:#06241a;--ac2:#1f3a31;--bd:#34403a;--bad:#f2b8b5;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f3f6f4;--card:#fff;--tx:#17211d;--mu:#62706a;--ac:#0b6b4f;--on:#fff;--ac2:#dff1e9;--bd:#dfe5e1;--bad:#c0362c;--sh:0 1px 3px rgba(16,40,30,.08),0 6px 16px rgba(16,40,30,.06);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--card:#1a2220;--tx:#eaf0ed;--mu:#97a49e;--ac:#4cc9a0;--on:#05231a;--ac2:#1d3a30;--bd:#2b3733;--bad:#f1a8a2;--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101614;--card:#1a2220;--tx:#eaf0ed;--mu:#97a49e;--ac:#4cc9a0;--on:#05231a;--ac2:#1d3a30;--bd:#2b3733;--bad:#f1a8a2;--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:16px}
-h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:18px 0 8px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#0b6b4f;z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:linear-gradient(135deg,#0b6b4f,#14976f);color:#fff;padding:13px 18px;font-weight:700;font-size:1.1rem;box-shadow:var(--sh);letter-spacing:.2px}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
+h1{font-size:1.5rem;margin:6px 0 2px}h2{font-size:1.05rem;margin:18px 0 8px}h3{margin:14px 0 6px}
 .mu{color:var(--mu);font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
-input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 11px}
-input,select,textarea{min-width:0}
-textarea{width:100%;min-height:90px}
-button{cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--sh)}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);border-color:var(--ac)}
+input,select,textarea{min-width:0}textarea{width:100%;min-height:90px}
+button{cursor:pointer;transition:transform .05s,background .15s}button:active{transform:scale(.97)}
 button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
-button.g{border:none;background:none;color:var(--mu);padding:6px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>input{flex:1 1 150px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.cls{text-align:left;padding:14px;border-radius:12px;width:100%}
-.tabs{display:flex;gap:6px;margin:12px 0}
-.tabs button{flex:1}.tabs button.on{background:var(--ac2);border-color:var(--ac);font-weight:600}
-.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
-th{font-size:.8rem;color:var(--mu);font-weight:600}
-td:first-child,th:first-child{position:sticky;left:0;background:var(--card)}
-.sc{width:68px;text-align:center;padding:6px}
-.sc.bad{border-color:var(--bad)}
-.gr{font-weight:700;color:var(--ac)}
-.f9{color:var(--bad)}
-#st{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:4px 12px;font-size:.85rem;z-index:5}#st:empty{display:none}#st.bad{color:var(--bad);border-color:var(--bad)}
-.note{padding:20px;text-align:center;color:var(--mu)}
-</style></head><body><div id="st"></div><main id="app"><p class="note">Loading…</p></main>
+button.g{border:none;background:none;color:var(--mu);padding:6px 8px}button.g:hover{color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1 1 150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:12px 0}
+.cls{text-align:left;padding:18px;border-radius:16px;width:100%;box-shadow:var(--sh);border-left:5px solid var(--ac)}.cls:hover{background:var(--ac2)}
+.tabs{display:flex;gap:6px;margin:14px 0;background:var(--ac2);padding:5px;border-radius:14px}
+.tabs button{flex:1;border:none;background:none;border-radius:10px;font-weight:600;color:var(--mu)}.tabs button.on{background:var(--card);color:var(--ac);box-shadow:var(--sh)}
+.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);background:var(--ac2)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--ac2) 35%,var(--card))}
+td:first-child,th:first-child{position:sticky;left:0}td:first-child{background:var(--card)}th:first-child{background:var(--ac2)}
+.sc{width:70px;text-align:center;padding:7px}.sc.bad{border-color:var(--bad);outline:2px solid var(--bad)}
+.gr{font-weight:700;color:var(--ac)}.f9{color:var(--bad)}
+.note{padding:24px;text-align:center;color:var(--mu)}
+#st{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:5px 13px;font-size:.85rem;z-index:5;box-shadow:var(--sh)}#st:empty{display:none}#st.bad{color:var(--bad);border-color:var(--bad)}
+.sheet{background:#fff;color:#000;border:1px solid var(--bd);border-radius:12px;padding:22px;margin:14px 0;box-shadow:var(--sh)}
+.sheet table{font-size:.9rem}.sheet th,.sheet td{background:#fff!important;color:#000;border:1px solid #bbb;position:static!important}.sheet th{background:#eee!important}
+.rh{text-align:center;border-bottom:2px solid #0b6b4f;padding-bottom:8px;margin-bottom:10px}.rh h2{margin:0;font-size:1.3rem;color:#0b6b4f}
+.big{font-size:1.05rem;margin:12px 0}.sig{display:flex;justify-content:space-between;margin-top:34px;gap:16px}
+@media print{@page{margin:14mm}body{background:#fff}body::before,.top,.noprint,#st{display:none!important}main{padding:0;max-width:none}.sheet{border:none;box-shadow:none;padding:0;margin:0}.pb{page-break-after:always}.pb:last-child{page-break-after:auto}}
+</style></head><body><header class="top">📚 Student Records</header><div id="st"></div><main id="app"><p class="note">Loading…</p></main>
 <script type="module">
 import {applyOp,sanitizeClass,TYPES,DEFW} from "/ops.js";
 const SCALE=[[80,"A1","Excellent"],[70,"B2","Very Good"],[65,"B3","Good"],[60,"C4","Credit"],[55,"C5","Credit"],[50,"C6","Credit"],[45,"D7","Pass"],[40,"E8","Pass"],[0,"F9","Fail"]];
-let col,classes={},cur=null,tab="students",ready=false,pending=false;
+let rep=null,col,classes={},cur=null,tab="students",ready=false,pending=false;
 const app=document.getElementById("app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -88,7 +92,7 @@ document.addEventListener("focusout",()=>{if(pending)setTimeout(settle,80)});
 function render(){
   if(!ready)return;
   if(cur&&!classes[cur])cur=null;
-  app.innerHTML=cur?classView():home();
+  app.innerHTML=cur?(rep?reportView():classView()):home();
   bind();
 }
 function home(){
@@ -130,7 +134,29 @@ function summaryTab(c){
   <p class="mu">Class average: <b>${avg}</b> · Grades follow the A1–F9 (WASSCE) scale.</p>
   <div class="wrap"><table><tr><th>Student</th><th>Pos</th>${TYPES.map(t=>`<th>${t} %</th>`).join("")}<th>Total</th><th>Grade</th></tr>
   ${[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)).map(r=>{const g=grade(r.total);return `<tr><td>${esc(r.s.name)}</td><td>${r.pos}</td>${TYPES.map(t=>`<td>${r.parts[t]!=null?r.parts[t].toFixed(1):"–"}</td>`).join("")}<td><b>${r.total!=null?r.total.toFixed(1):"–"}</b></td><td class="gr ${g[0]=="F9"?"f9":""}">${g[0]} <span class="mu" style="font-weight:400">${g[1]}</span></td></tr>`}).join("")}</table></div>
-  <button class="p" id="csv" style="margin-top:12px">Download as CSV (opens in Excel)</button>`;
+  <div class="row" style="margin-top:12px"><button class="p" id="repc">🖨 Print class report</button><button class="p" id="reps">🖨 Student reports</button><button id="csv">Download CSV (Excel)</button></div>`;
+}
+
+const RS=()=>{try{return JSON.parse(localStorage.getItem("rs")||"{}")}catch(e){return{}}};
+function reportView(){
+  const c=C(),rows=calc(c),S=RS(),n=rows.filter(r=>r.total!=null).length,today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const hdr=`<div class="rh"><h2>${esc(S.school||"School name")}</h2><div>${esc(c.name)} · ${esc(c.subject)}${S.term?" · "+esc(S.term):""}</div></div>`;
+  const sig=`<div class="sig"><span>Teacher: ${esc(S.teacher||"")} ____________</span><span>Date: ${today}</span></div>`;
+  const tools=`<div class="noprint card"><div class="row"><button class="g" id="rb">← Back</button><button class="p" id="pr">🖨 Print / Save as PDF</button></div>
+  <div class="row" style="margin-top:10px"><input id="rsch" placeholder="School name" value="${esc(S.school||"")}"><input id="rtea" placeholder="Teacher’s name" value="${esc(S.teacher||"")}"><input id="rtm" placeholder="Term / Year (e.g. Term 1, 2026/27)" value="${esc(S.term||"")}"></div>
+  ${rep.k==="stu"?`<div class="row" style="margin-top:10px"><select id="rst"><option value="all">All students (one per page)</option>${c.students.map(s=>`<option value="${s.id}" ${rep.sid===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>`:""}
+  <p class="mu">These details are remembered on this device and appear on the printed pages.</p></div>`;
+  if(rep.k==="class"){
+    const r2=[...rows].sort((a,b)=>(b.total??-1)-(a.total??-1)),t=rows.map(r=>r.total).filter(x=>x!=null);
+    const dist=SCALE.map(g=>g[1]+": "+rows.filter(r=>r.total!=null&&grade(r.total)[0]===g[1]).length).join(" · ");
+    return tools+`<div class="sheet">${hdr}<h3>Class performance report</h3><div class="wrap" style="box-shadow:none;border:none"><table><tr><th>Pos</th><th>Name</th>${TYPES.map(x=>`<th>${x} %</th>`).join("")}<th>Total</th><th>Grade</th></tr>${r2.map(r=>`<tr><td>${r.pos}</td><td>${esc(r.s.name)}</td>${TYPES.map(x=>`<td>${r.parts[x]!=null?r.parts[x].toFixed(1):"–"}</td>`).join("")}<td><b>${r.total!=null?r.total.toFixed(1):"–"}</b></td><td>${grade(r.total).join(" ")}</td></tr>`).join("")}</table></div>
+    <p class="big">Students: <b>${c.students.length}</b> · Class average: <b>${t.length?(t.reduce((a,b)=>a+b,0)/t.length).toFixed(1):"–"}</b> · Highest: <b>${t.length?Math.max(...t).toFixed(1):"–"}</b> · Lowest: <b>${t.length?Math.min(...t).toFixed(1):"–"}</b></p><p>Grades: ${dist}</p>${sig}</div>`}
+  const one=r=>{const g=grade(r.total);return `<div class="sheet pb">${hdr}<h3>Student report</h3><p class="big"><b>${esc(r.s.name)}</b></p>
+    <table><tr><th>Assessment</th><th>Type</th><th>Score</th><th>%</th></tr>${c.assess.map(a=>{const v=a.sc&&a.sc[r.s.id];return `<tr><td>${esc(a.title)}</td><td>${esc(a.type)}</td><td>${v!=null?v+" / "+a.max:"Absent"}</td><td>${v!=null?(v/a.max*100).toFixed(1):"–"}</td></tr>`}).join("")||'<tr><td colspan="4">No assessments yet</td></tr>'}</table>
+    <h3>Summary</h3><table><tr><th>Type</th><th>Average %</th><th>Weight</th></tr>${TYPES.filter(x=>+c.weights[x]).map(x=>`<tr><td>${x}</td><td>${r.parts[x]!=null?r.parts[x].toFixed(1):"–"}</td><td>${c.weights[x]}%</td></tr>`).join("")}</table>
+    <p class="big">Total: <b>${r.total!=null?r.total.toFixed(1):"–"}</b> / 100 · Grade: <b>${g[0]} ${g[1]}</b> · Position: <b>${r.pos}${r.total!=null?" of "+n:""}</b></p>
+    <p>Teacher’s remarks: ______________________________________________</p>${sig}</div>`};
+  return tools+rows.filter(r=>rep.sid==="all"||r.s.id===rep.sid).map(one).join("");
 }
 async function exportCsv(){
   const c=C(),rows=calc(c),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
@@ -142,7 +168,7 @@ async function exportCsv(){
 function bind(){
   const on=(q,f)=>document.querySelectorAll(q).forEach(f),id=x=>document.getElementById(x);
   const arm=(b,txt,fn)=>{if(b.dataset.armed)fn();else{b.dataset.armed=1;b.textContent=txt;b.style.color="var(--bad)"}};
-  on("[data-open]",b=>b.onclick=()=>{cur=b.dataset.open;tab="students";render()});
+  on("[data-open]",b=>b.onclick=()=>{cur=b.dataset.open;tab="students";rep=null;render()});
   on("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;render()});
   if(id("back"))id("back").onclick=()=>{cur=null;render()};
   if(id("out"))id("out").onclick=logout;
@@ -172,5 +198,11 @@ function bind(){
   on(".sc",i=>i.onchange=()=>{const v=i.value.trim();i.classList.toggle("bad",!change(cur,{type:"setScore",aid:i.dataset.a,sid:i.dataset.s,v:v===""?null:+v}))});
   on(".w",i=>i.onchange=()=>{change(cur,{type:"setWeight",t:i.dataset.t,w:+i.value||0});render()});
   if(id("csv"))id("csv").onclick=exportCsv;
+  if(id("repc"))id("repc").onclick=()=>{rep={k:"class"};render()};
+  if(id("reps"))id("reps").onclick=()=>{rep={k:"stu",sid:"all"};render()};
+  if(id("rb"))id("rb").onclick=()=>{rep=null;render()};
+  if(id("pr"))id("pr").onclick=()=>window.print();
+  if(id("rst"))id("rst").onchange=e=>{rep.sid=e.target.value;render()};
+  [["rsch","school"],["rtea","teacher"],["rtm","term"]].forEach(([i,k])=>{if(id(i))id(i).onchange=e=>{const S=RS();S[k]=e.target.value.trim();try{localStorage.setItem("rs",JSON.stringify(S))}catch(x){}render()}});
 }
 </script></body></html>
